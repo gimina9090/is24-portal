@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IS24 Landlord Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f5f5f0;
+    --surface: #ffffff;
+    --border: #e4e4e0;
+    --text: #1a1a1a;
+    --text-dim: #6b6b6b;
+    --accent: #e8363d;
+    --accent-hover: #cc2d33;
+    --blue: #1a56db;
+    --green: #057a55;
+    --yellow-bg: #fffbeb;
+    --yellow-border: #fcd34d;
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 56px; display: flex; align-items: center; gap: 10px; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+  .logo-box { width: 28px; height: 28px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .logo-box svg { width: 15px; height: 15px; fill: white; }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 40px; width: 100%; max-width: 440px; }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .sub { font-size: 14px; color: var(--text-dim); line-height: 1.6; margin-bottom: 28px; }
+  .how-it-works { background: #f9f9f7; border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 28px; }
+  .how-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim); margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+  .step:last-child { margin-bottom: 0; }
+  .step-n { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: white; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-text { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+  .step-text strong { color: var(--text); font-weight: 500; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 13px; background: var(--accent); color: white; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 500; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; transition: background 0.15s; }
+  .btn:hover { background: var(--accent-hover); }
+  .note { font-size: 12px; color: var(--text-dim); text-align: center; margin-top: 14px; line-height: 1.5; }
+  .error-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #991b1b; margin-bottom: 20px; display: none; }
+  .error-box.show { display: block; }
+  .warning-box { background: var(--yellow-bg); border: 1px solid var(--yellow-border); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #92400e; margin-bottom: 20px; }
+  footer { padding: 16px 32px; border-top: 1px solid var(--border); background: var(--surface); font-size: 12px; color: var(--text-dim); display: flex; justify-content: space-between; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-box"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+    IS24 Landlord Portal
+  </div>
+</header>
+<main>
+  <div class="card">
+    <h1>Welcome, landlord</h1>
+    <p class="sub">Connect your ImmoScout24 account to see all tenant applications for your property listings in one place.</p>
+
+    <div id="noCredsWarning" class="warning-box" style="display:none">
+      ⚙ No API credentials configured. Add your IS24 Consumer Key and Secret to <strong>.env</strong> before logging in.
+    </div>
+    <div id="errorBox" class="error-box"></div>
+
+    <div class="how-it-works">
+      <div class="how-title">How it works</div>
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-text"><strong>Login with IS24</strong> — OAuth 1.0a redirects you to ImmoScout24 to authorize this app</div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-text"><strong>Tenants apply</strong> — via your contact form at <code>/apply/EXPOSE_ID</code></div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-text"><strong>See all applications</strong> — name, email, income, message, Schufa — stored in your database</div>
+      </div>
+    </div>
+
+    <a href="/auth/login" class="btn" id="loginBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      Login with ImmoScout24
+    </a>
+    <p class="note">Uses IS24 OAuth 1.0a · Your password is never shared with this app</p>
+  </div>
+</main>
+<footer>
+  <span>IS24 Landlord Portal</span>
+  <div style="display:flex;gap:20px">
+    <a href="https://api.immobilienscout24.de/api-docs/authentication/three-legged/" target="_blank">OAuth Docs</a>
+    <a href="/api/status">Server Status</a>
+  </div>
+</footer>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const errMap = {
+    no_credentials: 'No IS24 API credentials configured. Add them to your .env file.',
+    request_token_failed: 'Could not connect to IS24. Check your Consumer Key and Secret.',
+    missing_params: 'OAuth callback missing parameters. Please try again.',
+    token_expired: 'Login session expired. Please try again.',
+    access_token_failed: 'Could not get access token from IS24. Check your credentials.',
+  };
+  const err = params.get('error');
+  if (err) {
+    const box = document.getElementById('errorBox');
+    box.textContent = errMap[err] || 'Login error: ' + err;
+    box.classList.add('show');
+  }
+  async function checkStatus() {
+    try {
+      const r = await fetch('/api/status');
+      const d = await r.json();
+      if (!d.credentialsConfigured) {
+        document.getElementById('noCredsWarning').style.display = 'block';
+      }
+      if (d.loggedIn) {
+        window.location.href = '/dashboard';
+      }
+    } catch(e) {}
+  }
+  checkStatus();
+</script>
+</body>
+</html>

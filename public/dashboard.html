@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — IS24 Landlord Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f5f5f0; --surface: #ffffff; --border: #e4e4e0;
+    --text: #1a1a1a; --text-dim: #6b6b6b; --text-hint: #9b9b9b;
+    --accent: #e8363d; --blue: #1a56db; --green: #057a55; --orange: #b45309;
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+  /* Header */
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; height: 52px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 50; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+  .logo-box { width: 26px; height: 26px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .logo-box svg { width: 13px; height: 13px; fill: white; }
+  .sep { width: 1px; height: 18px; background: var(--border); }
+  .crumb { font-size: 13px; color: var(--text-dim); }
+  .hright { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .user-badge { font-size: 12px; color: var(--text-dim); background: #f5f5f0; border: 1px solid var(--border); border-radius: 100px; padding: 4px 12px 4px 8px; display: flex; align-items: center; gap: 6px; }
+  .user-av { width: 20px; height: 20px; border-radius: 50%; background: #dbeafe; color: var(--blue); font-size: 9px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .btn-out { font-size: 12px; padding: 5px 12px; background: white; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif; color: var(--text-dim); text-decoration: none; }
+  .btn-out:hover { background: var(--bg); }
+  /* Layout */
+  .layout { display: grid; grid-template-columns: 210px 1fr; min-height: calc(100vh - 52px); }
+  /* Sidebar */
+  aside { background: var(--surface); border-right: 1px solid var(--border); padding: 16px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .slabel { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-hint); padding: 4px 8px; margin-top: 12px; }
+  .sitem { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; font-size: 13px; color: var(--text-dim); cursor: pointer; border: 1px solid transparent; }
+  .sitem:hover { background: var(--bg); color: var(--text); }
+  .sitem.active { background: #fef2f2; color: var(--accent); border-color: #fecaca; font-weight: 500; }
+  .sitem svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .sbadge { margin-left: auto; font-size: 10px; padding: 1px 7px; border-radius: 100px; background: var(--bg); border: 1px solid var(--border); color: var(--text-dim); }
+  .sitem.active .sbadge { background: var(--accent); color: white; border-color: var(--accent); }
+  .sidebar-copy { margin-top: auto; padding: 12px 8px; font-size: 11px; color: var(--text-hint); line-height: 1.6; border-top: 1px solid var(--border); }
+  /* Main */
+  main { padding: 24px; overflow: auto; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .stat-label { font-size: 11px; color: var(--text-dim); margin-bottom: 6px; }
+  .stat-val { font-size: 26px; font-weight: 600; }
+  .stat-sub { font-size: 11px; color: var(--text-hint); margin-top: 2px; }
+  /* Toolbar */
+  .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .toolbar-title { font-size: 15px; font-weight: 600; }
+  .filters { display: flex; gap: 4px; margin-left: auto; }
+  .f { font-size: 12px; padding: 5px 14px; border-radius: 100px; border: 1px solid var(--border); background: white; color: var(--text-dim); cursor: pointer; font-family: 'Inter', sans-serif; }
+  .f:hover { background: var(--bg); }
+  .f.active { background: white; border-color: var(--text); color: var(--text); font-weight: 500; }
+  /* Application cards */
+  .apps { display: flex; flex-direction: column; gap: 8px; }
+  .app-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; transition: border-color 0.15s; }
+  .app-card:hover { border-color: #c0c0bc; }
+  .app-card.expanded { border-color: #c0c0bc; }
+  .app-top { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+  .av { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .app-info { flex: 1; min-width: 0; }
+  .app-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .app-prop { font-size: 12px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .badge { font-size: 11px; padding: 3px 9px; border-radius: 100px; font-weight: 500; }
+  .b-new { background: #dbeafe; color: #1e40af; }
+  .b-read { background: var(--bg); color: var(--text-dim); }
+  .b-accepted { background: #d1fae5; color: var(--green); }
+  .b-rejected { background: #fee2e2; color: #991b1b; }
+  .app-date { font-size: 11px; color: var(--text-hint); }
+  /* Expanded detail */
+  .app-detail { display: none; border-top: 1px solid var(--border); padding: 20px; }
+  .app-card.expanded .app-detail { display: block; }
+  .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .df { display: flex; flex-direction: column; gap: 3px; }
+  .dk { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-hint); }
+  .dv { font-size: 13px; color: var(--text); }
+  .dv.email { color: var(--blue); }
+  .dv.good { color: var(--green); }
+  .dv.bad { color: #991b1b; }
+  .msg-wrap { margin-bottom: 16px; }
+  .msg-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-hint); margin-bottom: 6px; }
+  .msg-body { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-accept { font-size: 13px; padding: 8px 18px; background: var(--green); color: white; border: none; border-radius: 7px; cursor: pointer; font-family: 'Inter', sans-serif; }
+  .btn-accept:hover { opacity: 0.9; }
+  .btn-reject { font-size: 13px; padding: 8px 18px; background: white; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; font-family: 'Inter', sans-serif; color: #991b1b; }
+  .btn-reject:hover { background: #fef2f2; border-color: #fecaca; }
+  .btn-read { font-size: 13px; padding: 8px 18px; background: white; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; font-family: 'Inter', sans-serif; color: var(--text-dim); }
+  .btn-read:hover { background: var(--bg); }
+  /* Loading / empty */
+  .loading, .empty { text-align: center; padding: 60px; color: var(--text-dim); font-size: 14px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner { width: 24px; height: 24px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 12px; }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: translateY(0); } }
+  .app-card { animation: fadeUp 0.25s ease forwards; opacity: 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-box"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+    IS24 Landlord Portal
+  </div>
+  <div class="sep"></div>
+  <span class="crumb">Applications</span>
+  <div class="hright">
+    <div class="user-badge">
+      <div class="user-av" id="userAv">?</div>
+      <span id="userName">Loading...</span>
+    </div>
+    <a href="/auth/logout" class="btn-out">Logout</a>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="slabel">Applications</div>
+    <div class="sitem active" id="filterAll" onclick="setFilter('all',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      All applications
+      <span class="sbadge" id="sAll">—</span>
+    </div>
+    <div class="sitem" onclick="setFilter('new',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      New / unread
+      <span class="sbadge" id="sNew">—</span>
+    </div>
+    <div class="sitem" onclick="setFilter('accepted',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      Accepted
+    </div>
+
+    <div class="slabel" style="margin-top:16px">Quick links</div>
+    <div class="sitem" onclick="window.open('/apply/demo123','_blank')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      Demo contact form
+    </div>
+    <div class="sitem" onclick="window.open('/api/status','_blank')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      API status
+    </div>
+
+    <div class="sidebar-copy">
+      Applicants submit via your contact form. IS24 login is used for authentication only — all application data is stored in your local database.
+    </div>
+  </aside>
+
+  <main>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Total applications</div>
+        <div class="stat-val" id="sTot">—</div>
+        <div class="stat-sub">All time</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">New / unread</div>
+        <div class="stat-val" id="sNewStat" style="color:var(--blue)">—</div>
+        <div class="stat-sub">Awaiting review</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Properties</div>
+        <div class="stat-val" id="sProp">—</div>
+        <div class="stat-sub">With applications</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">IS24 environment</div>
+        <div class="stat-val" id="sEnv" style="font-size:16px;padding-top:4px">—</div>
+        <div class="stat-sub">OAuth active</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-title" id="toolbarTitle">All applications</div>
+      <div class="filters">
+        <button class="f active" onclick="setFilterTab(this,'all')">All</button>
+        <button class="f" onclick="setFilterTab(this,'new')">New</button>
+        <button class="f" onclick="setFilterTab(this,'read')">Read</button>
+        <button class="f" onclick="setFilterTab(this,'accepted')">Accepted</button>
+      </div>
+    </div>
+
+    <div class="apps" id="appList">
+      <div class="loading"><div class="spinner"></div>Loading applications...</div>
+    </div>
+  </main>
+</div>
+
+<script>
+let allApps = [];
+let currentFilter = 'all';
+const COLORS = [
+  {bg:'#dbeafe',c:'#1e40af'},{bg:'#d1fae5',c:'#065f46'},
+  {bg:'#fce7f3',c:'#9d174d'},{bg:'#fef3c7',c:'#92400e'},
+  {bg:'#ede9fe',c:'#4c1d95'}
+];
+
+function initials(a) {
+  return [(a.firstname||'')[0],(a.lastname||'')[0]].filter(Boolean).join('').toUpperCase()||'?';
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  const now = new Date();
+  const diff = Math.floor((now - dt) / 86400000);
+  if (diff === 0) return 'Today, ' + dt.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  if (diff === 1) return 'Yesterday';
+  if (diff < 7) return dt.toLocaleDateString('de-DE',{weekday:'short'}) + ', ' + dt.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  return dt.toLocaleDateString('de-DE');
+}
+
+function badgeClass(status) {
+  return {new:'b-new',read:'b-read',accepted:'b-accepted',rejected:'b-rejected'}[status]||'b-read';
+}
+
+function renderApps(list) {
+  const el = document.getElementById('appList');
+  el.innerHTML = '';
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">No applications found.</div>';
+    return;
+  }
+  list.forEach((a, i) => {
+    const col = COLORS[i % COLORS.length];
+    const div = document.createElement('div');
+    div.className = 'app-card';
+    div.id = 'card-' + a.id;
+    div.style.animationDelay = i * 50 + 'ms';
+    const fullName = [a.salutation === 'FEMALE' ? 'Ms.' : a.salutation === 'MALE' ? 'Mr.' : '', a.firstname, a.lastname].filter(Boolean).join(' ');
+    div.innerHTML = `
+      <div class="app-top" onclick="toggleCard(${a.id})">
+        <div class="av" style="background:${col.bg};color:${col.c}">${initials(a)}</div>
+        <div class="app-info">
+          <div class="app-name">${a.firstname || ''} ${a.lastname || ''}</div>
+          <div class="app-prop">${a.property_title || 'Expose #' + a.property_id}</div>
+        </div>
+        <div class="app-right">
+          <span class="badge ${badgeClass(a.status)}">${a.status}</span>
+          <span class="app-date">${fmtDate(a.created_at)}</span>
+        </div>
+      </div>
+      <div class="app-detail" id="detail-${a.id}">
+        <div class="detail-grid">
+          <div class="df"><div class="dk">Full name</div><div class="dv">${fullName}</div></div>
+          <div class="df"><div class="dk">Email</div><div class="dv email">${a.email || '—'}</div></div>
+          <div class="df"><div class="dk">Phone</div><div class="dv">${a.phone || '—'}</div></div>
+          <div class="df"><div class="dk">Address</div><div class="dv">${[a.street, a.house_number, a.postcode, a.city].filter(Boolean).join(', ') || '—'}</div></div>
+          <div class="df"><div class="dk">Employment</div><div class="dv">${a.employment || '—'}</div></div>
+          <div class="df"><div class="dk">Monthly income</div><div class="dv">${a.income || '—'}</div></div>
+          <div class="df"><div class="dk">Persons</div><div class="dv">${a.persons || '—'}</div></div>
+          <div class="df"><div class="dk">Pets</div><div class="dv">${a.pets || '—'}</div></div>
+          <div class="df"><div class="dk">Move-in date</div><div class="dv">${a.move_in_date || '—'}</div></div>
+          <div class="df"><div class="dk">Schufa check</div><div class="dv ${a.schufa_provided ? 'good' : 'bad'}">${a.schufa_provided ? '✓ Provided' : '✗ Not provided'}</div></div>
+          <div class="df"><div class="dk">Application package</div><div class="dv ${a.app_package_complete ? 'good' : 'bad'}">${a.app_package_complete ? '✓ Complete' : '✗ Incomplete'}</div></div>
+          <div class="df"><div class="dk">Property</div><div class="dv">${a.property_title || '—'}</div></div>
+        </div>
+        ${a.message ? `
+        <div class="msg-wrap">
+          <div class="msg-label">Message from applicant</div>
+          <div class="msg-body">${escHtml(a.message)}</div>
+        </div>` : ''}
+        <div class="actions">
+          <button class="btn-accept" onclick="updateStatus(${a.id},'accepted')">✓ Accept</button>
+          <button class="btn-reject" onclick="updateStatus(${a.id},'rejected')">✗ Reject</button>
+          <button class="btn-read" onclick="updateStatus(${a.id},'read')">Mark as read</button>
+        </div>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+function toggleCard(id) {
+  const card = document.getElementById('card-' + id);
+  const wasOpen = card.classList.contains('expanded');
+  document.querySelectorAll('.app-card.expanded').forEach(c => c.classList.remove('expanded'));
+  if (!wasOpen) {
+    card.classList.add('expanded');
+    if (allApps.find(a => a.id === id && a.status === 'new')) {
+      updateStatus(id, 'read', true);
+    }
+  }
+}
+
+async function updateStatus(id, status, silent = false) {
+  await fetch('/api/applications/' + id + '/status', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status })
+  });
+  const app = allApps.find(a => a.id === id);
+  if (app) app.status = status;
+  if (!silent) {
+    await loadApps();
+  } else {
+    const badge = document.querySelector('#card-' + id + ' .badge');
+    if (badge) {
+      badge.className = 'badge ' + badgeClass(status);
+      badge.textContent = status;
+    }
+  }
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.sitem').forEach(s => s.classList.remove('active'));
+  if (el) el.classList.add('active');
+  applyFilter();
+}
+
+function setFilterTab(btn, f) {
+  currentFilter = f;
+  document.querySelectorAll('.f').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const titles = { all: 'All applications', new: 'New / unread', read: 'Read applications', accepted: 'Accepted' };
+  document.getElementById('toolbarTitle').textContent = titles[f] || 'Applications';
+  applyFilter();
+}
+
+function applyFilter() {
+  const filtered = currentFilter === 'all' ? allApps : allApps.filter(a => a.status === currentFilter);
+  renderApps(filtered);
+}
+
+async function loadApps() {
+  try {
+    const r = await fetch('/api/applications');
+    allApps = await r.json();
+    applyFilter();
+    document.getElementById('sAll').textContent = allApps.length;
+    document.getElementById('sNew').textContent = allApps.filter(a => a.status === 'new').length;
+  } catch(e) {
+    document.getElementById('appList').innerHTML = '<div class="empty">Could not load applications.</div>';
+  }
+}
+
+async function loadStats() {
+  try {
+    const [statsR, meR] = await Promise.all([fetch('/api/stats'), fetch('/api/me')]);
+    const stats = await statsR.json();
+    const me = await meR.json();
+    document.getElementById('sTot').textContent = stats.total;
+    document.getElementById('sNewStat').textContent = stats.new;
+    document.getElementById('sProp').textContent = stats.properties;
+    document.getElementById('sEnv').textContent = me.environment || '—';
+    const u = me.username || 'User';
+    document.getElementById('userName').textContent = u;
+    document.getElementById('userAv').textContent = u.substring(0,2).toUpperCase();
+  } catch(e) {}
+}
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+loadStats();
+loadApps();
+setInterval(loadApps, 30000);
+</script>
+</body>
+</html>

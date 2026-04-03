@@ -1,0 +1,17 @@
+{
+  "name": "is24-landlord-portal",
+  "version": "1.0.0",
+  "description": "IS24 OAuth landlord portal — applications inbox",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "oauth": "^0.10.0",
+    "dotenv": "^16.3.1",
+    "better-sqlite3": "^9.4.3",
+    "express-session": "^1.17.3"
+  }
+}

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apply for Property — IS24 Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg: #f5f5f0; --surface: #ffffff; --border: #e4e4e0; --text: #1a1a1a; --text-dim: #6b6b6b; --accent: #e8363d; --accent-hover: #cc2d33; --blue: #1a56db; --green: #057a55; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 52px; display: flex; align-items: center; gap: 10px; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+  .logo-box { width: 26px; height: 26px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .logo-box svg { width: 13px; height: 13px; fill: white; }
+  main { max-width: 640px; margin: 40px auto; padding: 0 24px 60px; }
+  .prop-banner { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+  .prop-icon { width: 36px; height: 36px; background: #fef2f2; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .prop-icon svg { width: 18px; height: 18px; fill: var(--accent); }
+  .prop-title { font-size: 14px; font-weight: 500; }
+  .prop-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  .page-sub { font-size: 14px; color: var(--text-dim); margin-bottom: 28px; line-height: 1.5; }
+  .section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  .section-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim); margin-bottom: 16px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .row.full { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  label { font-size: 12px; font-weight: 500; color: var(--text-dim); }
+  input, select, textarea { padding: 9px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-family: 'Inter', sans-serif; color: var(--text); background: white; width: 100%; outline: none; transition: border-color 0.15s; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { min-height: 100px; resize: vertical; }
+  .checkbox-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .checkbox-row:last-child { border-bottom: none; }
+  .checkbox-row input[type=checkbox] { width: 16px; height: 16px; margin-top: 1px; flex-shrink: 0; accent-color: var(--accent); }
+  .checkbox-label { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .checkbox-label span { font-size: 11px; color: var(--text-dim); display: block; margin-top: 2px; }
+  .btn-submit { width: 100%; padding: 14px; background: var(--accent); color: white; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 500; border: none; border-radius: 8px; cursor: pointer; margin-top: 8px; transition: background 0.15s; }
+  .btn-submit:hover { background: var(--accent-hover); }
+  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+  .privacy { font-size: 12px; color: var(--text-dim); text-align: center; margin-top: 12px; line-height: 1.5; }
+  .success-screen { display: none; text-align: center; padding: 60px 20px; }
+  .success-icon { width: 64px; height: 64px; background: #d1fae5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+  .success-icon svg { width: 28px; height: 28px; stroke: var(--green); }
+  .success-h { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .success-p { font-size: 14px; color: var(--text-dim); line-height: 1.6; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-box"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+    IS24 Landlord Portal
+  </div>
+</header>
+
+<main>
+  <div id="formView">
+    <div class="prop-banner">
+      <div class="prop-icon"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+      <div>
+        <div class="prop-title" id="propTitle">Loading property...</div>
+        <div class="prop-sub" id="propSub">ImmoScout24 listing</div>
+      </div>
+    </div>
+
+    <h1>Apply for this property</h1>
+    <p class="page-sub">Fill in your details below. The landlord will receive your full application including all information you provide here.</p>
+
+    <form id="applyForm">
+      <div class="section">
+        <div class="section-title">Personal information</div>
+        <div class="row" style="margin-bottom:14px">
+          <div class="field">
+            <label>Salutation *</label>
+            <select name="salutation" required>
+              <option value="">Select...</option>
+              <option value="FEMALE">Ms.</option>
+              <option value="MALE">Mr.</option>
+              <option value="NO_SALUTATION">No preference</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Phone number *</label>
+            <input type="tel" name="phone" placeholder="+49 176 ..." required>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:14px">
+          <div class="field">
+            <label>First name *</label>
+            <input type="text" name="firstname" placeholder="Julia" required>
+          </div>
+          <div class="field">
+            <label>Last name *</label>
+            <input type="text" name="lastname" placeholder="Schneider" required>
+          </div>
+        </div>
+        <div class="row full">
+          <div class="field">
+            <label>Email address *</label>
+            <input type="email" name="email" placeholder="julia@example.com" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Current address</div>
+        <div class="row" style="margin-bottom:14px">
+          <div class="field">
+            <label>Street</label>
+            <input type="text" name="street" placeholder="Musterstraße">
+          </div>
+          <div class="field">
+            <label>House number</label>
+            <input type="text" name="house_number" placeholder="12a">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Postcode</label>
+            <input type="text" name="postcode" placeholder="10115">
+          </div>
+          <div class="field">
+            <label>City</label>
+            <input type="text" name="city" placeholder="Berlin">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Application details</div>
+        <div class="row" style="margin-bottom:14px">
+          <div class="field">
+            <label>Employment type *</label>
+            <select name="employment" required>
+              <option value="">Select...</option>
+              <option value="Employed">Employed</option>
+              <option value="Self-employed">Self-employed</option>
+              <option value="Civil servant">Civil servant</option>
+              <option value="Student">Student</option>
+              <option value="Retired">Retired</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Net monthly income *</label>
+            <input type="text" name="income" placeholder="2.500 € / month" required>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:14px">
+          <div class="field">
+            <label>Number of persons *</label>
+            <select name="persons" required>
+              <option value="1">1 person</option>
+              <option value="2">2 persons</option>
+              <option value="3">3 persons</option>
+              <option value="4">4 persons</option>
+              <option value="5">5+ persons</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Pets</label>
+            <select name="pets">
+              <option value="No">No pets</option>
+              <option value="1 cat">1 cat</option>
+              <option value="1 dog">1 dog</option>
+              <option value="Small animals">Small animals only</option>
+              <option value="Yes">Yes (details in message)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row full">
+          <div class="field">
+            <label>Desired move-in date</label>
+            <input type="date" name="move_in_date">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Your message</div>
+        <div class="field">
+          <label>Message to the landlord *</label>
+          <textarea name="message" placeholder="Introduce yourself — why are you interested in this property? Tell the landlord about yourself..." required></textarea>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Documents & verification</div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="schufa" name="schufa_provided" value="true">
+          <label class="checkbox-label" for="schufa">
+            I can provide a Schufa credit check
+            <span>German credit bureau report — strongly increases your chances</span>
+          </label>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="appPkg" name="app_package_complete" value="true">
+          <label class="checkbox-label" for="appPkg">
+            My application package is complete
+            <span>Income proof, ID copy, last 3 pay slips ready to send</span>
+          </label>
+        </div>
+      </div>
+
+      <input type="hidden" name="property_title" id="propertyTitleInput">
+      <input type="hidden" name="landlord_username" id="landlordUsernameInput" value="demo_landlord">
+
+      <button type="submit" class="btn-submit" id="submitBtn">Send application</button>
+      <p class="privacy">Your data is stored securely and only shared with the landlord of this property. By submitting you agree to our privacy policy.</p>
+    </form>
+  </div>
+
+  <div class="success-screen" id="successView">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="success-h">Application sent!</div>
+    <p class="success-p">Your application has been received and forwarded to the landlord. They will contact you directly at the email address you provided.</p>
+  </div>
+</main>
+
+<script>
+  const exposeId = window.location.pathname.split('/').pop();
+  document.getElementById('propTitle').textContent = `Property Expose #${exposeId}`;
+  document.getElementById('propSub').textContent = `IS24 listing ID: ${exposeId}`;
+  document.getElementById('propertyTitleInput').value = `Expose #${exposeId}`;
+
+  document.getElementById('applyForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    const formData = new FormData(e.target);
+    const body = {};
+    formData.forEach((v, k) => { body[k] = v; });
+    body.schufa_provided = document.getElementById('schufa').checked ? 'true' : 'false';
+    body.app_package_complete = document.getElementById('appPkg').checked ? 'true' : 'false';
+
+    try {
+      const res = await fetch(`/api/apply/${exposeId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) {
+        document.getElementById('formView').style.display = 'none';
+        document.getElementById('successView').style.display = 'block';
+      } else {
+        throw new Error('Server error');
+      }
+    } catch(err) {
+      btn.disabled = false;
+      btn.textContent = 'Send application';
+      alert('Something went wrong. Please try again.');
+    }
+  });
+</script>
+</body>
+</html>
